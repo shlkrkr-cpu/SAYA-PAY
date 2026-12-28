@@ -17,15 +17,20 @@ steps:
       distribution: temurin
       java-version: '17'
 
+  - name: Extract Android Project
+    run: |
+      unzip -o SAYA_PAY_Android_Source.zip -d android-source
+      find android-source -name gradlew
+
   - name: Build APK
     run: |
+      cd android-source
       chmod +x ./gradlew
       ./gradlew assembleDebug --stacktrace
 
   - name: Upload APK
-    if: success()
     uses: actions/upload-artifact@v4
     with:
       name: SAYA-PAY-APK
-      path: app/build/outputs/apk/debug/app-debug.apk
+      path: android-source/**/build/outputs/apk/debug/*.apk
       if-no-files-found: error
