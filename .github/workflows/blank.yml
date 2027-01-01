@@ -1,44 +1,26 @@
-name: Build SAYA PAY APK
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - 'SAYA_PAY_Android_Source.zip'
-      - '.github/workflows/blank.yml'
+android {
+    namespace = "com.sayapay.app"
+    compileSdk = 35
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    defaultConfig {
+        applicationId = "com.sayapay.app"
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+    }
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Extract Android Project
-        run: |
-          test -f SAYA_PAY_Android_Source.zip
-          mkdir -p android-source
-          unzip -o SAYA_PAY_Android_Source.zip -d android-source
-          test -f android-source/SAYA_PAY_Android_Source/settings.gradle.kts
-
-      - name: Build Debug APK
-        run: gradle -p android-source/SAYA_PAY_Android_Source assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SAYA-PAY-debug-apk
-          path: android-source/SAYA_PAY_Android_Source/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
