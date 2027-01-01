@@ -1,42 +1,44 @@
 name: Build SAYA PAY APK
 
-"on":
-workflow_dispatch:
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SAYA_PAY_Android_Source.zip'
+      - '.github/workflows/blank.yml'
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Extract ZIP
-    run: |
-      unzip -o SAYA_PAY_Android_Source.zip -d android-source
-      find android-source -name gradlew -type f
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-  - name: Build APK
-    run: |
-      WRAPPER=$(find android-source -name gradlew -type f | head -n 1)
-      if [ -z "$WRAPPER" ]; then
-        echo "Gradle wrapper not found"
-        exit 1
-      fi
-      PROJECT_DIR=$(dirname "$WRAPPER")
-      cd "$PROJECT_DIR"
-      chmod +x gradlew
-      ./gradlew assembleDebug --stacktrace
+      - name: Extract Android Project
+        run: |
+          test -f SAYA_PAY_Android_Source.zip
+          mkdir -p android-source
+          unzip -o SAYA_PAY_Android_Source.zip -d android-source
+          test -f android-source/SAYA_PAY_Android_Source/settings.gradle.kts
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: SAYA-PAY-APK
-      path: android-source/**/build/outputs/apk/debug/*.apk
-      if-no-files-found: error
+      - name: Build Debug APK
+        run: gradle -p android-source/SAYA_PAY_Android_Source assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAYA-PAY-debug-apk
+          path: android-source/SAYA_PAY_Android_Source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
